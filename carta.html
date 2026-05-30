@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Perlita</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --rose:#b5436a;
+  --rose-dark:#8c2e52;
+  --rose-lt:#f7e8ee;
+  --gold:#c4923a;
+  --gold-lt:#f5ead8;
+  --cream:#fdf6ef;
+  --ink:#2c1a1a;
+  --ink-lt:#6b4545;
+  --paper:#fffdf9;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  min-height:100vh;
+  background:var(--cream);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Jost',sans-serif;
+  padding:2rem 1rem 4rem;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* ── Fondo con textura sutil ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 5% 5%,   #f9dde8cc 0%, transparent 55%),
+    radial-gradient(ellipse 60% 60% at 95% 95%,  #fce8d5cc 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,  #fff5f8 0%, transparent 70%);
+  z-index:0;pointer-events:none;
+}
+
+/* ── Canvas de corazones ── */
+#heartCanvas{
+  position:fixed;inset:0;
+  width:100%;height:100%;
+  pointer-events:none;
+  z-index:1;
+  opacity:.55;
+}
+
+/* ── Wrapper principal ── */
+.wrap{
+  position:relative;
+  z-index:10;
+  width:100%;
+  max-width:660px;
+}
+
+/* ══════════════════════════════
+   SOBRE
+══════════════════════════════ */
+.sobre-scene{
+  width:100%;
+  perspective:900px;
+  cursor:pointer;
+}
+
+.sobre-3d{
+  position:relative;
+  width:100%;
+  /* aspect-ratio da el alto proporcional */
+  padding-bottom:62%;
+  transform-style:preserve-3d;
+  transition:transform .25s ease;
+}
+.sobre-scene:hover .sobre-3d{transform:translateY(-6px) rotateX(3deg);}
+
+/* Capas del SVG del sobre */
+.sobre-svg{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  filter:drop-shadow(0 12px 40px #b5436a28) drop-shadow(0 4px 8px #0000000f);
+}
+
+/* Solapa animada */
+.flap{
+  transform-origin:top center;
+  transition:transform .6s cubic-bezier(.4,0,.2,1);
+}
+.sobre-scene.abierto .flap{
+  transform:rotateX(-180deg);
+}
+
+/* Carta saliendo del sobre */
+.mini-carta{
+  position:absolute;
+  left:18%;right:18%;
+  bottom:32%;
+  height:52%;
+  background:linear-gradient(160deg,#fff9f5,#fff);
+  border:1px solid #e8d0d8;
+  border-radius:3px 3px 0 0;
+  display:flex;align-items:center;justify-content:center;
+  transform:translateY(0) scaleY(0.5);
+  transform-origin:bottom center;
+  opacity:0;
+  transition:transform .55s .25s cubic-bezier(.2,0,.1,1), opacity .4s .25s;
+  box-shadow:0 -4px 20px #b5436a18;
+  overflow:hidden;
+}
+.mini-carta::before{
+  content:'♥';
+  font-size:2rem;
+  color:var(--rose);
+  opacity:.35;
+}
+.sobre-scene.abierto .mini-carta{
+  transform:translateY(-70%) scaleY(1);
+  opacity:1;
+}
+
+.sobre-hint{
+  text-align:center;
+  margin-top:1.4rem;
+  font-size:.72rem;
+  letter-spacing:.22em;
+  color:var(--rose);
+  text-transform:uppercase;
+  animation:pulsar 2.2s ease-in-out infinite;
+}
+@keyframes pulsar{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* ══════════════════════════════
+   CARTA
+══════════════════════════════ */
+.carta-wrap{
+  display:none;
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity .9s ease, transform .9s ease;
+}
+.carta-wrap.visible{opacity:1;transform:translateY(0);}
+
+/* Papel con textura */
+.carta{
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      #e8d5dc18 31px,
+      #e8d5dc18 32px
+    );
+  border:1px solid #e2cdd4;
+  border-radius:1px;
+  padding:4rem 3.5rem 3.5rem;
+  position:relative;
+  box-shadow:
+    0 1px 0 #e0cdd4,
+    0 2px 0 #f0e0e6,
+    0 32px 80px #b5436a14,
+    0 8px 24px #00000009;
+}
+
+/* Esquinas doradas de lujo */
+.carta .corner{
+  position:absolute;
+  width:52px;height:52px;
+  border-color:var(--gold);
+  border-style:solid;
+  opacity:.45;
+}
+.corner.tl{top:18px;left:18px;border-width:1px 0 0 1px;}
+.corner.tr{top:18px;right:18px;border-width:1px 1px 0 0;}
+.corner.bl{bottom:18px;left:18px;border-width:0 0 1px 1px;}
+.corner.br{bottom:18px;right:18px;border-width:0 1px 1px 0;}
+
+/* Ornamento superior */
+.ornamento{
+  text-align:center;
+  margin-bottom:2rem;
+  line-height:1;
+}
+.ornamento svg{width:200px;height:28px;overflow:visible;}
+
+/* Destinataria */
+.destinataria{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.4rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--rose);
+  text-align:center;
+  margin-bottom:.3rem;
+  letter-spacing:.05em;
+  animation:fadeUp .8s .3s both;
+}
+.fecha{
+  text-align:center;
+  font-size:.68rem;
+  letter-spacing:.25em;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:2.8rem;
+  animation:fadeUp .8s .45s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* Divisor floral */
+.divider{
+  display:flex;align-items:center;gap:.9rem;
+  margin-bottom:2.6rem;
+}
+.divider-line{
+  flex:1;height:1px;
+  background:linear-gradient(to right,transparent,#d4a0b088,transparent);
+}
+.divider-icon{color:var(--rose);font-size:.9rem;opacity:.7;}
+
+/* Cuerpo */
+.cuerpo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.15rem;
+  font-weight:300;
+  line-height:2.1;
+  color:var(--ink);
+  margin-bottom:2rem;
+}
+.cuerpo p{margin-bottom:1.5em;text-indent:1.5em;}
+.cuerpo p:first-child{text-indent:0;}
+
+/* Frase destacada */
+.destacado{
+  display:block;
+  font-style:italic;
+  color:var(--rose-dark);
+  font-size:1.3rem;
+  font-weight:300;
+  text-align:center;
+  margin:1.8rem 0 2rem;
+  padding:1.2rem 2rem;
+  border-top:1px solid #e8d0d8;
+  border-bottom:1px solid #e8d0d8;
+  line-height:1.7;
+  text-indent:0!important;
+  position:relative;
+}
+.destacado::before,.destacado::after{
+  content:'"';
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;
+  color:var(--rose);
+  opacity:.18;
+  position:absolute;
+  line-height:1;
+}
+.destacado::before{top:-.4rem;left:.6rem;}
+.destacado::after{content:'"';bottom:-1.4rem;right:.6rem;}
+
+/* Firma */
+.firma-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  margin-top:2.8rem;
+  gap:.4rem;
+}
+.firma-label{
+  font-size:.68rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.firma{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;
+  font-style:italic;
+  font-weight:300;
+  color:var(--ink);
+  line-height:1.1;
+}
+
+/* Ornamento inferior */
+.ornamento-bottom{
+  text-align:center;
+  margin-top:2.8rem;
+  font-size:.75rem;
+  color:var(--rose);
+  letter-spacing:.55em;
+  opacity:.45;
+}
+
+/* Botón cerrar */
+.btn-cerrar{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  margin:1.8rem auto 0;
+  background:none;
+  border:1px solid #d4a0b0;
+  color:var(--rose);
+  padding:.55rem 2rem;
+  border-radius:50px;
+  font-family:'Jost',sans-serif;
+  font-size:.68rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all .3s;
+}
+.btn-cerrar:hover{background:var(--rose);color:#fff;border-color:var(--rose);}
+
+/* Botón música */
+.btn-musica{
+  position:fixed;
+  bottom:1.5rem;right:1.5rem;
+  width:44px;height:44px;
+  border-radius:50%;
+  background:var(--rose);
+  border:none;
+  color:#fff;
+  font-size:1.1rem;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px #b5436a44;
+  transition:transform .2s,box-shadow .2s;
+  z-index:100;
+}
+.btn-musica:hover{transform:scale(1.08);box-shadow:0 6px 20px #b5436a55;}
+.btn-musica.playing{animation:latir 1.2s ease-in-out infinite;}
+@keyframes latir{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+
+@media(max-width:520px){
+  .carta{padding:3rem 1.6rem 2.5rem;}
+  .cuerpo{font-size:1rem;line-height:1.9;}
+  .destinataria{font-size:1.9rem;}
+  .destacado{font-size:1.1rem;padding:.9rem 1.2rem;}
+  .corner{width:36px;height:36px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="heartCanvas"></canvas>
+
+<div class="wrap">
+
+  <!-- ══ SOBRE ══ -->
+  <div class="sobre-scene" id="sobreScene" onclick="abrirSobre()">
+    <div class="sobre-3d">
+
+      <!-- Carta asomándose -->
+      <div class="mini-carta" id="miniCarta"></div>
+
+      <svg class="sobre-svg" viewBox="0 0 560 350" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sobreGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff5f8"/>
+            <stop offset="100%" stop-color="#fce0ea"/>
+          </linearGradient>
+          <linearGradient id="lateralL" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f9d0de"/>
+            <stop offset="100%" stop-color="#fce8ee"/>
+          </linearGradient>
+          <linearGradient id="lateralR" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fce8ee"/>
+            <stop offset="100%" stop-color="#f9d0de"/>
+          </linearGradient>
+          <filter id="sh">
+            <feDropShadow dx="0" dy="8" stdDeviation="18" flood-color="#b5436a" flood-opacity=".18"/>
+          </filter>
+        </defs>
+
+        <!-- Cuerpo -->
+        <rect x="16" y="60" width="528" height="274" rx="6" fill="url(#sobreGrad)" stroke="#dda8b8" stroke-width=".8" filter="url(#sh)"/>
+
+        <!-- Solapa inferior -->
+        <polygon points="16,334 280,196 544,334" fill="#f5c8d8" stroke="#dda8b8" stroke-width=".6"/>
+
+        <!-- Lateral izquierdo -->
+        <polygon points="16,60 16,334 280,196" fill="url(#lateralL)" stroke="#dda8b8" stroke-width=".6"/>
+
+        <!-- Lateral derecho -->
+        <polygon points="544,60 544,334 280,196" fill="url(#lateralR)" stroke="#dda8b8" stroke-width=".6"/>
+
+        <!-- Pliegue -->
+        <line x1="16" y1="60" x2="544" y2="60" stroke="#cfa0b2" stroke-width=".6" stroke-dasharray="5,5"/>
+
+        <!-- Solapa superior (animada) -->
+        <g class="flap" id="svgFlap">
+          <polygon points="16,60 544,60 280,218" fill="#fff8fa" stroke="#dda8b8" stroke-width=".8"/>
+        </g>
+
+        <!-- Sello de cera -->
+        <circle cx="280" cy="196" r="28" fill="#b5436a" stroke="#8c2e52" stroke-width="1"/>
+        <text x="280" y="205" text-anchor="middle" font-size="22" fill="white" font-family="serif">♥</text>
+
+        <!-- Detalle dorado esquinas sobre -->
+        <rect x="24" y="68" width="20" height="1" fill="#c4923a" opacity=".4"/>
+        <rect x="24" y="68" width="1" height="16" fill="#c4923a" opacity=".4"/>
+        <rect x="516" y="68" width="20" height="1" fill="#c4923a" opacity=".4"/>
+        <rect x="535" y="68" width="1" height="16" fill="#c4923a" opacity=".4"/>
+      </svg>
+    </div>
+
+    <p class="sobre-hint">✦dale click a la carta popo✦</p>
+  </div>
+
+  <!-- ══ CARTA ══ -->
+  <div class="carta-wrap" id="cartaWrap">
+    <div class="carta">
+
+      <!-- Esquinas decorativas -->
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <!-- Ornamento superior -->
+      <div class="ornamento">
+        <svg viewBox="0 0 200 28" xmlns="http://www.w3.org/2000/svg">
+          <line x1="0" y1="14" x2="75" y2="14" stroke="#d4a0b0" stroke-width=".8"/>
+          <text x="100" y="19" text-anchor="middle" font-size="16" fill="#b5436a" font-family="serif">✿</text>
+          <line x1="125" y1="14" x2="200" y2="14" stroke="#d4a0b0" stroke-width=".8"/>
+          <!-- Flores pequeñas -->
+          <text x="55" y="18" text-anchor="middle" font-size="10" fill="#d4a0b0" font-family="serif">✦</text>
+          <text x="145" y="18" text-anchor="middle" font-size="10" fill="#d4a0b0" font-family="serif">✦</text>
+        </svg>
+      </div>
+
+      <!-- ╔══════════════════════════════════════════╗ -->
+      <!-- ║  CAMBIA "Mi amor," por el nombre de ella ║ -->
+      <!-- ╚══════════════════════════════════════════╝ -->
+      <h1 class="destinataria">Para Perla</h1>
+
+      <!-- ╔══════════════════════╗ -->
+      <!-- ║  Cambia la fecha    ║ -->
+      <!-- ╚══════════════════════╝ -->
+      <p class="fecha">espero te guste, lo hice con mucho amor solo para ti</p>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-icon">✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="cuerpo">
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  PÁRRAFO 1 — escribe aquí tu primer párrafo  -->
+        <!-- ══════════════════════════════════════════════ -->
+        <p>
+            mi abuelita solia decirme que el detalle no importa si es grande o pequeño, que un detalle no se mide por lo visual, sino por lo sentimental, esto me lo solia decir despues de que yo le regalara un pequeño recuerdo del lugar al que habia visitado, pulsera, anillo, una piedra o hasta una hoja. Ella me daba las gracias y lo guardaba en una caja que a dia de hoy no se donde pueda estar.
+        </p>
+
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!--  FRASE DESTACADA — la frase más especial, en cursiva  -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <em class="destacado">
+          SE QUE ESTO NO PUEDE SER LA GRAN COSA, PERO LO HAGO CON TODO EL CORAZON EL LAS MANOS
+        </em>
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  PÁRRAFO 2                                    -->
+        <!-- ══════════════════════════════════════════════ -->
+        <p>
+            Jamas crei volver a enamorarme de la misma niña otra vez, me gustaste en primaria, secundaria y ahora en preparatoria, se que me gustas y te puedo decir todas las razones por las cuales estoy enamorado de ti, pero aun asi no logro entender que es eso que tienes que me hace volver a enamorarme de ti una y otra vez, es algo que ni yo comprendo a dia de hoy. Quiero y necesito que sepas asi te lo tenga de repetir una y otra vez las veces que sean necesarias, estas siempre en mi mente, no hay momento del dia que no te pasees por cada rincon de mis pensamientos, tan linda como de costumbre.
+        </p>
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  PÁRRAFO 3                                    -->
+        <!-- ══════════════════════════════════════════════ -->
+        <p>
+         Puede que no tenga mucho que ofrecerte, pero amor hay de sobra, tienes todo el espacio de mi corazon y se que es algo un poco directo decirlo asi, pero si no te lo digo hoy puede que mañana sea tarde, pero que sepas que te amo con toda mi alma, todo mi corazon te pertenece hoy, mañana y siempre. Esto no es todo lo que siento por ti, pero si es lo que puedo expresarte con unas cuantas palabras.
+        </p>
+
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-icon">✦</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="firma-wrap">
+        <p class="firma-label">Con todo el corazon,</p>
+        <!-- ╔══════════════════════════════════════╗ -->
+        <!-- ║  Cambia esto por tu nombre / apodo  ║ -->
+        <!-- ╚══════════════════════════════════════╝ -->
+        <p class="firma">Tu Perrita</p>
+      </div>
+
+      <!-- Ornamento inferior -->
+      <div class="ornamento-bottom">· · · ✿ · · ·</div>
+
+    </div>
+
+    <button class="btn-cerrar" onclick="cerrarSobre()">
+      <span>✦</span> Cerrar carta <span>✦</span>
+    </button>
+  </div>
+
+</div>
+
+
+<script>
+/* ── Corazones en canvas ── */
+const canvas = document.getElementById('heartCanvas');
+const ctx    = canvas.getContext('2d');
+let W, H, hearts = [];
+
+function resize(){
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function heartPath(cx, cy, r){
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r * .35);
+  for(let i = 0; i <= 360; i++){
+    const a = (i * Math.PI) / 180;
+    const x = cx + r * 16 * Math.pow(Math.sin(a), 3) / 16;
+    const y = cy - r * (13*Math.cos(a) - 5*Math.cos(2*a) - 2*Math.cos(3*a) - Math.cos(4*a)) / 16;
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+}
+
+function spawnHeart(){
+  return {
+    x: Math.random() * W,
+    y: H + 30,
+    r: 4 + Math.random() * 14,
+    vx:(Math.random() - .5) * .6,
+    vy:-(0.4 + Math.random() * 0.7),
+    alpha: 0,
+    fadeIn: true,
+    life: 0,
+    maxLife: 280 + Math.random() * 200,
+  };
+}
+
+for(let i = 0; i < 18; i++){
+  const h = spawnHeart();
+  h.y = Math.random() * H;
+  h.life = Math.random() * h.maxLife;
+  hearts.push(h);
+}
+
+function drawHearts(){
+  ctx.clearRect(0, 0, W, H);
+  hearts.forEach((h, i) => {
+    h.life++;
+    h.x += h.vx;
+    h.y += h.vy;
+    const progress = h.life / h.maxLife;
+    h.alpha = progress < .15 ? progress / .15
+            : progress > .75 ? (1 - progress) / .25
+            : 1;
+    ctx.save();
+    ctx.globalAlpha = h.alpha * .35;
+    ctx.fillStyle = '#b5436a';
+    heartPath(h.x, h.y, h.r);
+    ctx.fill();
+    ctx.restore();
+    if(h.life >= h.maxLife) hearts[i] = spawnHeart();
+  });
+  requestAnimationFrame(drawHearts);
+}
+drawHearts();
+
+/* ── Abrir / Cerrar sobre ── */
+function abrirSobre(){
+  const scene    = document.getElementById('sobreScene');
+  const cartaWrap = document.getElementById('cartaWrap');
+  if(scene.classList.contains('abierto')) return;
+
+  scene.classList.add('abierto');
+
+  setTimeout(() => {
+    scene.style.transition  = 'opacity .5s, transform .5s';
+    scene.style.opacity     = '0';
+    scene.style.transform   = 'scale(.9) translateY(-20px)';
+  }, 600);
+
+  setTimeout(() => {
+    scene.style.display     = 'none';
+    cartaWrap.style.display = 'block';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cartaWrap.classList.add('visible');
+    }));
+  }, 1100);
+}
+
+function cerrarSobre(){
+  const scene    = document.getElementById('sobreScene');
+  const cartaWrap = document.getElementById('cartaWrap');
+
+  cartaWrap.classList.remove('visible');
+  setTimeout(() => {
+    cartaWrap.style.display = 'none';
+    scene.classList.remove('abierto');
+    scene.style.display     = 'block';
+    scene.style.opacity     = '0';
+    scene.style.transform   = 'scale(.9)';
+    requestAnimationFrame(() => {
+      scene.style.opacity   = '1';
+      scene.style.transform = 'translateY(0) scale(1)';
+    });
+  }, 850);
+}
+
+
+</script>
+</body>
+</html>
